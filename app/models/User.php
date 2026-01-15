@@ -24,8 +24,8 @@ class User
     public function setName(string $name): void { $this->name = $name; }
     public function setEmail(string $email): void { $this->email = $email; }
 
-    public function verifyPassword(string $plainPassword): bool
+    public function verifyPassword(string $Password): bool
     {
-        return password_verify($plainPassword, $this->passwordHash);
+        return password_verify($Password, $this->passwordHash);
     }
 }
