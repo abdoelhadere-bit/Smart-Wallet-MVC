@@ -14,13 +14,13 @@ class CategoryRepository
 
     public function allByUser(int $userId): array
     {
-        $stmt = $this->pdo->prepare("SELECT id, user_id, name FROM categories WHERE user_id = :uid ORDER BY id DESC");
+        $stmt = $this->pdo->prepare("SELECT id, user_id, name ,type FROM categories WHERE user_id = :uid ORDER BY id DESC");
         $stmt->execute(['uid' => $userId]);
         $rows = $stmt->fetchAll();
 
         $categories = [];
         foreach ($rows as $r) {
-            $categories[] = new Category((int)$r['id'], (int)$r['user_id'], (string)$r['name']);
+            $categories[] = new Category((int)$r['id'], (int)$r['user_id'], (string)$r['name'], (string)$r['type']);
         }
         return $categories;
     }
@@ -28,13 +28,13 @@ class CategoryRepository
     public function create(int $userId, string $name): Category
     {
         $stmt = $this->pdo->prepare("
-            INSERT INTO categories (user_id, name)
-            VALUES (:uid, :name)
+            INSERT INTO categories (user_id, name, type)
+            VALUES (:uid, :name, :type)
             RETURNING id, user_id, name");
-        $stmt->execute(['uid' => $userId, 'name' => $name]);
+        $stmt->execute(['uid' => $userId, 'name' => $name, 'type' => $type]);
         $r = $stmt->fetch();
 
-        return new Category((int)$r['id'], (int)$r['user_id'], (string)$r['name']);
+        return new Category((int)$r['id'], (int)$r['user_id'], (string)$r['name'], (string)$r['type']);
     }
 
     public function delete(int $userId, int $id): void
@@ -48,16 +48,16 @@ class CategoryRepository
         $stmt = $this->pdo->prepare("SELECT id, user_id, name FROM categories WHERE id = :id AND user_id = :uid LIMIT 1");
         $stmt->execute(['id' => $id, 'uid' => $userId]);
         $r = $stmt->fetch();
-    
+
         if (!$r) return null;
-    
+
         return new Category((int)$r['id'], (int)$r['user_id'], (string)$r['name']);
     }
-    
-    public function update(int $userId, int $id, string $name): void
+
+    public function update(int $userId, int $id, string $name, string $type): void
     {
-        $stmt = $this->pdo->prepare("UPDATE categories SET name = :name WHERE id = :id AND user_id = :uid");
-        $stmt->execute(['name' => $name, 'id' => $id, 'uid' => $userId]);
+        $stmt = $this->pdo->prepare("UPDATE categories SET name = :name, type = :type WHERE id = :id AND user_id = :uid");
+        $stmt->execute(['name' => $name, 'type' => $type, 'id' => $id, 'uid' => $userId]);
     }
 
 }
