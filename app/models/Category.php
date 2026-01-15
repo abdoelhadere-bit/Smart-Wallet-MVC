@@ -3,17 +3,18 @@ declare(strict_types=1);
 
 class Category
 {
-    private PDO $pdo;
+    private ?int $id;
+    private int $userId;
+    private string $name;
 
-    public function __construct(PDO $pdo)
+    public function __construct(?int $id, int $userId, string $name)
     {
-        $this->pdo = $pdo;
+        $this->id = $id;
+        $this->userId = $userId;
+        $this->name = $name;
     }
 
-    public function count(): int
-    {
-       $stmt = $this->pdo->query("SELECT COUNT(*) AS c FROM categories");
-        $row = $stmt->fetch();
-        return (int) $row['c'];
-    }
+    public function getId(): ?int { return $this->id; }
+    public function getUserId(): int { return $this->userId; }
+    public function getName(): string { return $this->name; }
 }
