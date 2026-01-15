@@ -30,8 +30,7 @@ class CategoryRepository
         $stmt = $this->pdo->prepare("
             INSERT INTO categories (user_id, name)
             VALUES (:uid, :name)
-            RETURNING id, user_id, name
-        ");
+            RETURNING id, user_id, name");
         $stmt->execute(['uid' => $userId, 'name' => $name]);
         $r = $stmt->fetch();
 
@@ -43,4 +42,22 @@ class CategoryRepository
         $stmt = $this->pdo->prepare("DELETE FROM categories WHERE id = :id AND user_id = :uid");
         $stmt->execute(['id' => $id, 'uid' => $userId]);
     }
+
+    public function findById(int $userId, int $id): ?Category
+    {
+        $stmt = $this->pdo->prepare("SELECT id, user_id, name FROM categories WHERE id = :id AND user_id = :uid LIMIT 1");
+        $stmt->execute(['id' => $id, 'uid' => $userId]);
+        $r = $stmt->fetch();
+    
+        if (!$r) return null;
+    
+        return new Category((int)$r['id'], (int)$r['user_id'], (string)$r['name']);
+    }
+    
+    public function update(int $userId, int $id, string $name): void
+    {
+        $stmt = $this->pdo->prepare("UPDATE categories SET name = :name WHERE id = :id AND user_id = :uid");
+        $stmt->execute(['name' => $name, 'id' => $id, 'uid' => $userId]);
+    }
+
 }
