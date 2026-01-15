@@ -31,7 +31,7 @@ class CategoryController extends Controller
             header('Location: ?url=category/create');
             exit;
         }
-
+ 
         $name = trim($_POST['name'] ?? '');
         if ($name === '') {
             $this->view('categories/create', ['error' => 'Nom obligatoire']);
@@ -43,7 +43,7 @@ class CategoryController extends Controller
             return;
         }
         $repo = new CategoryRepository($this->db());
-        $repo->create($userId, $name, $ty);
+        $repo->create($userId, $name, $type);
 
         header('Location: ?url=category/index');
         exit;

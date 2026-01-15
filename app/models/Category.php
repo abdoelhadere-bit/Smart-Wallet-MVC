@@ -8,7 +8,7 @@ class Category
     private string $name;
     private string $type;
 
-    public function __construct(?int $id, int $userId, string $name)
+    public function __construct(?int $id, int $userId, string $name, string $type)
     {
         $this->id = $id;
         $this->userId = $userId;
