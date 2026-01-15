@@ -7,7 +7,7 @@
 <?php else: ?>
   <ul>
     <?php foreach ($categories as $c): ?>
-      <li><?= htmlspecialchars($c['name']) ?></li>
+      <li><?= htmlspecialchars($c['name']) ?><<a href="?url=category/edit&id=<?= (int)$c->getId() ?>">Modifier</a></li>
     <?php endforeach; ?>
   </ul>
 <?php endif; ?>
