@@ -10,35 +10,6 @@ class AuthController extends Controller
         $this->view('auth/login', ['error' => null]);
     }
 
-    public function login(): void
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: ?url=auth/showLogin');
-            exit;
-        }
-
-        $email = trim($_POST['email'] ?? '');
-        $password = $_POST['password'] ?? '';
-
-        if ($email === '' || $password === '') {
-            $this->view('auth/login', ['error' => 'Tous les champs sont obligatoires']);
-            return;
-        }
-
-        $repo = new UserRepository($this->db());
-        $user = $repo->findByEmail($email);
-
-        if (!$user || !$user->verifyPassword($password)) {
-            $this->view('auth/login', ['error' => 'Identifiants invalides']);
-            return;
-        }
-
-        $_SESSION['user_id'] = $user->getId();
-
-        header('Location: ?url=dashboard/index');
-        exit;
-    }
-
     public function showRegister(): void
     {
         $this->view('auth/register', ['error' => null]);
@@ -56,18 +27,47 @@ class AuthController extends Controller
         $password = $_POST['password'] ?? '';
 
         if ($name === '' || $email === '' || $password === '') {
-            $this->view('auth/register', ['error' => 'Tous les champs sont obligatoires']);
+            $this->view('auth/register', ['error' => 'Tous les champs sont obligatoires.']);
             return;
         }
 
         $repo = new UserRepository($this->db());
 
         if ($repo->findByEmail($email)) {
-            $this->view('auth/register', ['error' => 'Email déjà utilisé']);
+            $this->view('auth/register', ['error' => 'Email déjà utilisé.']);
             return;
         }
 
         $user = $repo->create($name, $email, $password);
+
+        $_SESSION['user_id'] = $user->getId();
+
+        header('Location: ?url=dashboard/index');
+        exit;
+    }
+
+    public function login(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ?url=auth/showLogin');
+            exit;
+        }
+
+        $email = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+
+        if ($email === '' || $password === '') {
+            $this->view('auth/login', ['error' => 'Email et mot de passe obligatoires.']);
+            return;
+        }
+
+        $repo = new UserRepository($this->db());
+        $user = $repo->findByEmail($email);
+
+        if (!$user || !$user->verifyPassword($password)) {
+            $this->view('auth/login', ['error' => 'Identifiants invalides.']);
+            return;
+        }
 
         $_SESSION['user_id'] = $user->getId();
 
