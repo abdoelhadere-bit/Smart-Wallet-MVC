@@ -12,7 +12,7 @@ class Category
 
     public function count(): int
     {
-        $stmt = $this->pdo->query("SELECT COUNT(*) AS c FROM categories");
+       $stmt = $this->pdo->query("SELECT COUNT(*) AS c FROM categories");
         $row = $stmt->fetch();
         return (int) $row['c'];
     }
