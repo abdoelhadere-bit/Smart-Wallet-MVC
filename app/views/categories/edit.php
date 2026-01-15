@@ -9,6 +9,10 @@
 
   <label>Nom</label><br>
   <input name="name" value="<?= htmlspecialchars($category->getName()) ?>"><br><br>
+  <select name="type" required>
+      <option value="income" <?= $category->getType()==='income'?'selected':'' ?>>Income</option>
+      <option value="expense" <?= $category->getType()==='expense'?'selected':'' ?>>Expense</option>
+  </select>
 
   <button type="submit">Mettre à jour</button>
 </form>

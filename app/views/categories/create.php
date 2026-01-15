@@ -8,6 +8,12 @@
   <label>Nom</label><br>
   <input name="name" placeholder="ex: Food"><br><br>
 
+  <label>Type</label><br>
+    <select name="type" required>
+      <option value="income">Income</option>
+      <option value="expense">Expense</option>
+    </select><br><br>
+
   <button type="submit">Enregistrer</button>
 </form>
 
