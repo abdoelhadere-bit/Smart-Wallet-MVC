@@ -37,9 +37,13 @@ class CategoryController extends Controller
             $this->view('categories/create', ['error' => 'Nom obligatoire']);
             return;
         }
-
+        $type = $_POST['type'] ?? '';
+        if (!in_array($type, ['income','expense'], true)) {
+            $this->view('categories/create', ['error' => 'Type invalide']);
+            return;
+        }
         $repo = new CategoryRepository($this->db());
-        $repo->create($userId, $name);
+        $repo->create($userId, $name, $ty);
 
         header('Location: ?url=category/index');
         exit;
@@ -65,47 +69,52 @@ class CategoryController extends Controller
     public function edit(): void
     {
         $userId = $this->requireLogin();
-    
+
         $id = (int)($_GET['id'] ?? 0);
         if ($id <= 0) {
             header('Location: ?url=category/index');
             exit;
         }
-    
+
         $repo = new CategoryRepository($this->db());
         $category = $repo->findById($userId, $id);
-    
+
         if (!$category) {
             header('Location: ?url=category/index');
             exit;
         }
-    
+
         $this->view('categories/edit', [
             'error' => null,
             'category' => $category
         ]);
     }
-    
+
     public function update(): void
     {
         $userId = $this->requireLogin();
-    
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ?url=category/index');
             exit;
         }
-    
+
         $id = (int)($_POST['id'] ?? 0);
         $name = trim($_POST['name'] ?? '');
-    
+
         if ($id <= 0 || $name === '') {
             header('Location: ?url=category/index');
             exit;
         }
-    
+        $type = $_POST['type'] ?? '';
+        if (!in_array($type, ['income','expense'], true)) {
+            $this->view('categories/create', ['error' => 'Type invalide']);
+            return;
+        }
+
         $repo = new CategoryRepository($this->db());
         $repo->update($userId, $id, $name);
-    
+
         header('Location: ?url=category/index');
         exit;
     }
