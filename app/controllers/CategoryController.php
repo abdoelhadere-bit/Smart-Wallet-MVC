@@ -61,4 +61,53 @@ class CategoryController extends Controller
         header('Location: ?url=category/index');
         exit;
     }
+
+    public function edit(): void
+    {
+        $userId = $this->requireLogin();
+    
+        $id = (int)($_GET['id'] ?? 0);
+        if ($id <= 0) {
+            header('Location: ?url=category/index');
+            exit;
+        }
+    
+        $repo = new CategoryRepository($this->db());
+        $category = $repo->findById($userId, $id);
+    
+        if (!$category) {
+            header('Location: ?url=category/index');
+            exit;
+        }
+    
+        $this->view('categories/edit', [
+            'error' => null,
+            'category' => $category
+        ]);
+    }
+    
+    public function update(): void
+    {
+        $userId = $this->requireLogin();
+    
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ?url=category/index');
+            exit;
+        }
+    
+        $id = (int)($_POST['id'] ?? 0);
+        $name = trim($_POST['name'] ?? '');
+    
+        if ($id <= 0 || $name === '') {
+            header('Location: ?url=category/index');
+            exit;
+        }
+    
+        $repo = new CategoryRepository($this->db());
+        $repo->update($userId, $id, $name);
+    
+        header('Location: ?url=category/index');
+        exit;
+    }
+
 }
