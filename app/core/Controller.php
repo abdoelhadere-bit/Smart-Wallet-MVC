@@ -23,4 +23,13 @@ class Controller
         require __DIR__ . '/../views/' . $path . '.php';
         require __DIR__ . '/../views/layouts/footer.php';
     }
+
+    protected function requireLogin(): int
+    {
+        if (empty($_SESSION['user_id'])) {
+            header('Location: ?url=auth/showLogin');
+            exit;
+        }
+        return (int) $_SESSION['user_id'];
+    }
 }
