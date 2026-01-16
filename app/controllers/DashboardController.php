@@ -1,20 +1,25 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/../models/Category.php';
+require __DIR__ . '/../models/DashboardRepository.php';
 
 class DashboardController extends Controller
 {
     public function index(): void
     {
-        // $categoryModel = new Category($this->db());
-        if (empty($_SESSION['user_id'])) {
-            header('Location: ?url=auth/showLogin');
-            exit;
-        }
+        $userId = $this->requireLogin();
+
+        $repo = new DashboardRepository($this->db());
+
+        $totalIncomes = $repo->totalIncomes($userId);
+        $totalExpenses = $repo->totalExpenses($userId);
+        $balance = $totalIncomes - $totalExpenses;
+
         $this->view('dashboard/index', [
-            'title' => 'Dashboard MVC',
-            // 'categoriesCount' => $categoryModel->count(),
+            'title' => 'Dashboard',
+            'totalIncomes' => $totalIncomes,
+            'totalExpenses' => $totalExpenses,
+            'balance' => $balance
         ]);
     }
 }
