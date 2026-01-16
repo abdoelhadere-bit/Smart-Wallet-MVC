@@ -18,15 +18,9 @@ class IncomeController extends Controller
         $catRepo = new CategoryRepository($this->db());
         $categories = $catRepo->allByUser($userId);
 
-        $incomeCategories = array_values(array_filter(
-            $categories,
-            fn($c) => $c->getType() === 'income'
-        ));
+        $incomeCategories = array_values(array_filter($categories, fn($c) => $c->getType() === 'income'));
 
-        $this->view('incomes/create', [
-            'categories' => $incomeCategories,
-            'error' => null
-        ]);
+        $this->view('incomes/create', ['categories' => $incomeCategories, 'error' => null]);
     }
 
     public function store(): void
