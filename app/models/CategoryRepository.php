@@ -25,7 +25,7 @@ class CategoryRepository
         return $categories;
     }
 
-    public function create(int $userId, string $name): Category
+    public function create(int $userId, string $name, string $type): Category
     {
         $stmt = $this->pdo->prepare("
             INSERT INTO categories (user_id, name, type)

@@ -12,14 +12,13 @@ class App
 
     public function run(): void
     {
-        $url = $_GET['url'] ?? 'dashboard/index';
+        $url = $_GET['url'] ?? '/dashboard/index/';
         $parts = array_values(array_filter(explode('/', $url)));
 
         $controllerName = ucfirst($parts[0] ?? 'dashboard') . 'Controller';
         $method = $parts[1] ?? 'index';
 
         $controllerFile = __DIR__ . '/../controllers/' . $controllerName . '.php';
-
         if (!file_exists($controllerFile)) {
             http_response_code(404);
             echo "404 Controller introuvable";
