@@ -2,13 +2,20 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../models/CategoryRepository.php';
+require __DIR__ . '/../models/IncomeRepository.php';
 
 class IncomeController extends Controller
 {
     public function index(): void
     {
-        $this->requireLogin();
-        $this->view('incomes/index', ['incomes' => []]);
+        $userId = $this->requireLogin();
+
+        $repo = new IncomeRepository($this->db());
+        $incomes = $repo->allByUser($userId);
+
+        $this->view('incomes/index', [
+            'incomes' => $incomes
+        ]);
     }
 
     public function create(): void
@@ -18,20 +25,61 @@ class IncomeController extends Controller
         $catRepo = new CategoryRepository($this->db());
         $categories = $catRepo->allByUser($userId);
 
-        $incomeCategories = array_values(array_filter($categories, fn($c) => $c->getType() === 'income'));
+        // فقط income
+        $incomeCategories = array_values(array_filter(
+            $categories,
+            fn($c) => $c->getType() === 'income'
+        ));
 
-        $this->view('incomes/create', ['categories' => $incomeCategories, 'error' => null]);
+        $this->view('incomes/create', [
+            'categories' => $incomeCategories,
+            'error' => null
+        ]);
     }
 
     public function store(): void
     {
-        $this->requireLogin();
-        echo "STORE income (à faire après)";
+        $userId = $this->requireLogin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ?url=income/create');
+            exit;
+        }
+
+        $categoryId = (int)($_POST['category_id'] ?? 0);
+        $amount = (float)($_POST['amount'] ?? 0);
+        $label = trim($_POST['label'] ?? '');
+
+        if ($categoryId <= 0 || $amount <= 0) {
+            $catRepo = new CategoryRepository($this->db());
+            $categories = $catRepo->allByUser($userId);
+            $incomeCategories = array_values(array_filter($categories, fn($c) => $c->getType() === 'income'));
+
+            $this->view('incomes/create', [
+                'categories' => $incomeCategories,
+                'error' => 'Veuillez entrer un montant valide et choisir une catégorie.'
+            ]);
+            return;
+        }
+
+        $repo = new IncomeRepository($this->db());
+        $repo->create($userId, $categoryId, $amount, $label);
+
+        header('Location: ?url=income/index');
+        exit;
     }
 
     public function delete(): void
     {
-        $this->requireLogin();
-        echo "DELETE income (à faire après)";
+        $userId = $this->requireLogin();
+
+        $id = (int)($_GET['id'] ?? 0);
+        if ($id > 0) {
+            $repo = new IncomeRepository($this->db());
+            $repo->delete($userId, $id);
+        }
+
+        header('Location: ?url=income/index');
+        exit;
     }
 }
