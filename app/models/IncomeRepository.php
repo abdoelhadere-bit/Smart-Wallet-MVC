@@ -31,9 +31,10 @@ class IncomeRepository
                 (int)$r['user_id'],
                 (int)$r['category_id'],
                 (float)$r['amount'],
-                (string)$r['label']
+                (string)($r['label'] ?? '')
             );
         }
+
         return $incomes;
     }
 
