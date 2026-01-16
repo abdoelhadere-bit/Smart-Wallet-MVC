@@ -12,7 +12,7 @@ class App
 
     public function run(): void
     {
-        $url = $_GET['url'] ?? '/dashboard/index/';
+        $url = $_GET['url'] ?? 'dashboard/index/';
         $parts = array_values(array_filter(explode('/', $url)));
 
         $controllerName = ucfirst($parts[0] ?? 'dashboard') . 'Controller';
