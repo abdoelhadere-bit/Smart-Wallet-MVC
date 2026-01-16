@@ -23,12 +23,18 @@
             Amount: <?= number_format($i->getAmount(), 2) ?> DH
           </p>
         </div>
+        <div class="flex gap-3">
+        <a href="?url=income/edit&id=<?= (int)$i->getId() ?>"
+           class="px-3 py-1.5 text-xs rounded-lg bg-white/5 hover:bg-white/10 ring-1 ring-white/10">
+          Edit
+        </a>
 
         <a href="?url=income/delete&id=<?= (int)$i->getId() ?>"
            onclick="return confirm('Delete this income?')"
            class="px-3 py-1.5 text-xs rounded-lg bg-rose-500/10 text-rose-200 hover:bg-rose-500/15 ring-1 ring-rose-500/20">
           Delete
         </a>
+    </div>
       </div>
     <?php endforeach; ?>
   <?php endif; ?>

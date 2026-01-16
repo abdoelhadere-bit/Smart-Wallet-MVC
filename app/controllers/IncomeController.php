@@ -62,7 +62,7 @@ class IncomeController extends Controller
             return;
         }
 
-        $repo = new IncomeRepository($this->db());
+        $repo = new IncomeRepository($this->db());  
         $repo->create($userId, $categoryId, $amount, $label);
 
         header('Location: ?url=income/index');
@@ -82,4 +82,60 @@ class IncomeController extends Controller
         header('Location: ?url=income/index');
         exit;
     }
+
+    public function edit(): void
+    {
+        $userId = $this->requireLogin();
+
+        $id = (int)($_GET['id'] ?? 0);
+        if ($id <= 0) {
+            header('Location: ?url=income/index');
+            exit;
+        }
+
+        $incomeRepo = new IncomeRepository($this->db());
+        $income = $incomeRepo->findById($userId, $id);
+
+        if (!$income) {
+            header('Location: ?url=income/index');
+            exit;
+        }
+
+        $catRepo = new CategoryRepository($this->db());
+        $categories = $catRepo->allByUser($userId);
+        $incomeCategories = array_values(array_filter($categories, fn($c) => $c->getType() === 'income'));
+
+        $this->view('incomes/edit', [
+            'income' => $income,
+            'categories' => $incomeCategories,
+            'error' => null
+        ]);
+    }
+
+    public function update(): void
+    {
+        $userId = $this->requireLogin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ?url=income/index');
+            exit;
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+        $categoryId = (int)($_POST['category_id'] ?? 0);
+        $amount = (float)($_POST['amount'] ?? 0);
+        $label = trim($_POST['label'] ?? '');
+
+        if ($id <= 0 || $categoryId <= 0 || $amount <= 0) {
+            header('Location: ?url=income/index');
+            exit;
+        }
+
+        $repo = new IncomeRepository($this->db());
+        $repo->update($userId, $id, $categoryId, $amount, $label);
+
+        header('Location: ?url=income/index');
+        exit;
+    }
+
 }

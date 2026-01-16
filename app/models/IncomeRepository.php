@@ -60,4 +60,44 @@ class IncomeRepository
         ");
         $stmt->execute(['id' => $id, 'uid' => $userId]);
     }
+    public function findById(int $userId, int $id): ?Income
+    {
+        $stmt = $this->pdo->prepare("
+            SELECT id, user_id, category_id, amount, label
+            FROM incomes
+            WHERE id = :id AND user_id = :uid
+            LIMIT 1
+        ");
+        $stmt->execute(['id' => $id, 'uid' => $userId]);
+        $r = $stmt->fetch();
+
+        if (!$r) return null;
+
+        return new Income(
+            (int)$r['id'],
+            (int)$r['user_id'],
+            (int)$r['category_id'],
+            (float)$r['amount'],
+            (string)($r['label'] ?? '')
+        );
+    }
+
+    public function update(int $userId, int $id, int $categoryId, float $amount, string $label): void
+    {
+        $stmt = $this->pdo->prepare("
+            UPDATE incomes
+            SET category_id = :cid, amount = :amount, label = :label
+            WHERE id = :id AND user_id = :uid
+        ");
+        $stmt->execute([
+            'cid' => $categoryId,
+            'amount' => $amount,
+            'label' => $label,
+            'id' => $id,
+            'uid' => $userId
+        ]);
+    }
+
+    
+
 }
