@@ -1,18 +1,35 @@
-<h1>Mes revenus</h1>
+<div class="flex items-center justify-between">
+  <div>
+    <h1 class="text-2xl font-semibold">Incomes</h1>
+    <p class="mt-1 text-sm text-slate-400">All your income transactions</p>
+  </div>
+  <a href="?url=income/create"
+     class="rounded-xl bg-emerald-500/10 text-emerald-200 ring-1 ring-emerald-500/25 px-4 py-2 text-sm hover:bg-emerald-500/15">
+    + Add Income
+  </a>
+</div>
 
-<p><a href="?url=income/create">+ Ajouter un revenu</a></p>
-
-<?php if (empty($incomes)): ?>
-  <p>Aucun revenu.</p>
-<?php else: ?>
-  <ul>
+<div class="mt-6 grid gap-4 md:grid-cols-2">
+  <?php if (empty($incomes)): ?>
+    <div class="rounded-2xl bg-white/5 ring-1 ring-white/10 p-5 text-slate-400">
+      No incomes recorded.
+    </div>
+  <?php else: ?>
     <?php foreach ($incomes as $i): ?>
-      <li>
-        <?= htmlspecialchars($i->getLabel()) ?> :
-        <?= htmlspecialchars((string)$i->getAmount()) ?> DH
+      <div class="rounded-2xl bg-white/5 ring-1 ring-white/10 p-5 flex items-center justify-between">
+        <div>
+          <p class="font-semibold"><?= htmlspecialchars($i->getLabel()) ?></p>
+          <p class="text-xs text-slate-400 mt-1">
+            Amount: <?= number_format($i->getAmount(), 2) ?> DH
+          </p>
+        </div>
+
         <a href="?url=income/delete&id=<?= (int)$i->getId() ?>"
-           onclick="return confirm('Supprimer ?')">Supprimer</a>
-      </li>
+           onclick="return confirm('Delete this income?')"
+           class="px-3 py-1.5 text-xs rounded-lg bg-rose-500/10 text-rose-200 hover:bg-rose-500/15 ring-1 ring-rose-500/20">
+          Delete
+        </a>
+      </div>
     <?php endforeach; ?>
-  </ul>
-<?php endif; ?>
+  <?php endif; ?>
+</div>
