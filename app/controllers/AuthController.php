@@ -42,7 +42,7 @@ class AuthController extends Controller
 
         $_SESSION['user_id'] = $user->getId();
 
-        header('Location: ?url=dashboard/index');
+        header('Location: ?url=auth/login');
         exit;
     }
 

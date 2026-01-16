@@ -6,16 +6,14 @@
 
 <form method="POST" action="?url=income/store">
   <label>Catégorie</label><br>
-  <select name="category_id" required>
+  <select name="category_id">
     <?php foreach ($categories as $c): ?>
-      <option value="<?= (int)$c->getId() ?>">
-        <?= htmlspecialchars($c->getName()) ?>
-      </option>
+      <option value="<?= (int)$c->getId() ?>"><?= htmlspecialchars($c->getName()) ?></option>
     <?php endforeach; ?>
   </select><br><br>
 
   <label>Montant</label><br>
-  <input type="number" step="0.01" name="amount" required><br><br>
+  <input type="number" step="0.01" name="amount"><br><br>
 
   <label>Label</label><br>
   <input name="label"><br><br>
